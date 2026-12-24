@@ -1,0 +1,16 @@
+[
+  {
+    "kobisMovieCd": "00000001",
+    "tmdbId": 1,
+    "decision": "confirmed",
+    "reason": "가상 예시. 감독 이름 표기만 다름",
+    "checkedAt": "2026-12-24"
+  },
+  {
+    "kobisMovieCd": "00000002",
+    "tmdbId": null,
+    "decision": "rejected",
+    "reason": "가상 예시. 해당하는 TMDB 영화 없음",
+    "checkedAt": "2026-12-24"
+  }
+]

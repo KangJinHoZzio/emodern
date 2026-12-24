@@ -1,0 +1,1 @@
+이 폴더의 `tmdb-logo.svg`는 TMDB 공식 로고(https://www.themoviedb.org/about/logos-attribution)입니다. 색과 비율을 바꾸지 마세요. `poster-placeholder.svg`는 포스터가 없을 때 쓰는 기본 이미지, `sample/posters`, `sample/people`, `sample/trailers`는 샘플 모드에서만 쓰는 가상 포스터, 인물, 예고편 그림입니다. 이 폴더의 파일은 그대로 공개됩니다. `emodern-logo-dark.png`는 `emodern-logo.png`의 글자와 검은 부분을 크림색으로 바꾼 어두운 배경용이며 지금 화면은 이 파일을 씁니다.

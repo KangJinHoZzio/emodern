@@ -1,0 +1,29 @@
+node_modules/
+.next/
+out/
+coverage/
+next-env.d.ts
+*.tsbuildinfo
+
+# 오늘 쓴 KOBIS 호출 횟수
+.kobis-usage/
+
+# API 키는 올리지 않습니다. 예시 파일만 공유합니다.
+.env*
+!.env.example
+
+.vercel/
+.DS_Store
+Thumbs.db
+
+# 작업 중 백업
+_backup_*/
+
+# KOBIS 영화코드가 든 기록은 공개하지 않습니다. 형식은 movie-links.example.json에 있습니다.
+data/matching/movie-links.json
+data/validation/
+
+# 로그와 개인용 Claude 설정
+*.log
+.claude/settings.local.json
+CLAUDE.local.md
