@@ -1,6 +1,18 @@
 # emodern
 
 KOBIS와 TMDB를 연동하는 과제·포트폴리오용 비상업 영화 데모입니다.
+
+## 바로 가기
+
+| 사이트 | GitHub |
+| :---: | :---: |
+| <a href="https://kangjinhozzio.github.io/emodern/"><img src="docs/qr/emodern-site.png" width="260" alt="emodern 사이트 QR코드"></a> | <a href="https://github.com/KangJinHoZzio/emodern"><img src="docs/qr/emodern-github.png" width="260" alt="emodern GitHub 저장소 QR코드"></a> |
+| https://kangjinhozzio.github.io/emodern/ | https://github.com/KangJinHoZzio/emodern |
+
+사이트는 실제 영화가 아닌 가상의 샘플 데이터로 보여 줍니다.
+
+## 소개
+
 디자인 기준: `docs/brand/emodern-brand-and-site-guide.md`(1.1, 어두운 화면이 기본). 색은 `src/app/globals.css` 맨 위의 변수에 모아 두었습니다.
 
 화면은 박스오피스, 영화 상세, 검색, 서비스 정보입니다. 순위와 두 지표(스크린당 관객수, 2주차 관객 유지율), 흥행 흐름, 지역별 관객수, 예고편, 관람 만족도, 검색 관심도, 관련 뉴스를 보여줍니다. 영화는 KOBIS와 TMDB를 매칭해 연결합니다. 100편 매칭 검증을 통과했습니다(2026-12-24, 자동 연결 76편 중 오류 0편).
@@ -54,6 +66,7 @@ emodern/
 │  ├─ matching/        직접 확인한 ID 연결 파일(저장소에는 예시만)
 │  ├─ sample/          가상 영화 데이터
 │  └─ validation/      100편 매칭 검증 대상과 결과(저장소에 없음)
+├─ docs/               브랜드 가이드, QR코드
 ├─ public/             로고, 포스터 기본 이미지, 샘플용 포스터·인물·예고편 그림
 ├─ scripts/            API 키 확인, 매칭 검증 실행 파일
 ├─ .github/workflows/  GitHub Pages 게시
