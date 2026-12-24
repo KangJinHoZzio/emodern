@@ -12,7 +12,8 @@ const MENU = [
 ];
 
 export function SiteHeader() {
-  const pathname = usePathname();
+  // 정적 사이트의 주소는 /search/처럼 끝에 빗금이 붙습니다.
+  const pathname = usePathname().replace(/(.)\/$/, "$1");
   return (
     <header className="site-header">
       <div className="shell">

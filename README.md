@@ -23,7 +23,8 @@ http://localhost:3000 에서 확인합니다.
 
 | 명령 | 용도 |
 | --- | --- |
-| `npm run build` | 배포용 빌드 |
+| `npm run build` | 서버용 빌드 |
+| `npm run build:pages` | GitHub Pages용 정적 사이트를 `out/`에 만들기. `.next`를 함께 쓰므로 서버를 끄고 실행하고, 서버를 다시 켜기 전에 `npm run build`를 실행 |
 | `npm run typecheck` | 타입 검사 |
 | `npm test` | 테스트 |
 | `npm run check:keys` | `.env.local`의 API 키 작동 확인(키 값은 출력하지 않음)과 오늘 쓴 KOBIS 호출 횟수 |
@@ -35,6 +36,10 @@ http://localhost:3000 에서 확인합니다.
 화면과 스크립트가 오늘 KOBIS를 부른 횟수를 `.kobis-usage/날짜.txt`에 함께 셉니다. 한 번에 한 글자씩(화면 `a`, 스크립트 `s`) 덧붙이고 응답, 검색어, 키는 적지 않습니다. 합쳐서 하루 2,500회, 그중 스크립트는 500회까지만 부릅니다(`src/config/api.ts`). KOBIS가 하루 이용량 초과(320011)로 답하면 `x`를 적고 한국 시간으로 날짜가 바뀔 때까지 부르지 않습니다. KOBIS의 이용량이 언제 다시 채워지는지는 확인되지 않았습니다. 날짜가 바뀐 직후 다시 초과로 기록됐다면 그날 파일의 `x`를 지우면 다시 시도합니다.
 
 KOBIS를 부르는 스크립트를 새로 만들 때는 `src/server/kobis/client.ts`의 함수를 쓰거나 부르기 직전에 `countKobisCall()`을 실행하세요. 그러지 않으면 횟수에 잡히지 않습니다.
+
+### GitHub Pages 사이트
+
+`main`에 올리면 GitHub Actions(`.github/workflows/pages.yml`)가 테스트한 뒤 샘플 데이터 사이트를 게시합니다. API 키는 쓰지 않습니다. 서버가 없으므로 `src/app`의 `*.static.tsx`가 입구가 되고, 화면은 보는 날을 기준으로 브라우저에서 만듭니다. 화면(`src/views`)과 계산(`src/server/movies.ts`)은 서버용과 같은 코드를 쓰며, 실제 API를 부르는 `src/server/live.ts`는 빌드할 때 `src/static/live.ts`로 바뀌어 빠집니다(`next.config.ts`).
 
 ### 저장소에 없는 파일
 
@@ -51,6 +56,7 @@ emodern/
 │  └─ validation/      100편 매칭 검증 대상과 결과(저장소에 없음)
 ├─ public/             로고, 포스터 기본 이미지, 샘플용 포스터·인물·예고편 그림
 ├─ scripts/            API 키 확인, 매칭 검증 실행 파일
+├─ .github/workflows/  GitHub Pages 게시
 ├─ src/
 │  ├─ app/             화면과 서버 주소
 │  │  ├─ page.tsx                 박스오피스
@@ -62,6 +68,8 @@ emodern/
 │  │     ├─ trend/                순위와 관객수 변화
 │  │     ├─ regions/              지역별 관객수
 │  │     └─ interest/             검색 관심도
+│  ├─ views/           화면 본문(서버와 정적 사이트가 함께 씀)
+│  ├─ static/          GitHub Pages에서만 쓰는 코드
 │  ├─ components/      화면 조각
 │  ├─ config/          점수, 제한 시간, 표시 문구
 │  ├─ lib/             지표와 날짜 계산, 숫자 표시
@@ -72,6 +80,7 @@ emodern/
 │  │  ├─ search-scan.ts          한 쪽 20편 채우기
 │  │  ├─ adult-filter.ts         성인물 거르기
 │  │  ├─ link-movie.ts           TMDB 후보 검색과 연결
+│  │  ├─ live.ts                 실제 API 함수 모음
 │  │  └─ movies.ts               화면이 부르는 입구
 │  └─ types/           출처별 데이터 형식
 └─ tests/

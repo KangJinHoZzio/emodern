@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { asset } from "@/lib/asset";
 import type { Trailer } from "@/types/movie";
 
 /** 큰 화면 아래에 두는 섬네일 수. 이보다 많으면 채널로 가는 버튼을 보여줍니다. */
@@ -10,7 +11,7 @@ const THUMB_COUNT = 4;
 /** 샘플에는 영상이 없어 YouTube 대신 직접 그린 그림을 씁니다. */
 function thumbnail(trailer: Trailer, size: "hqdefault" | "mqdefault", isSample: boolean) {
   return isSample
-    ? `/sample/trailers/${trailer.youtubeId}.svg`
+    ? asset(`/sample/trailers/${trailer.youtubeId}.svg`)
     : `https://i.ytimg.com/vi/${trailer.youtubeId}/${size}.jpg`;
 }
 

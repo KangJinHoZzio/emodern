@@ -46,7 +46,8 @@ export function TrendPanel({
   const [isRequested, setIsRequested] = useState(false);
   const isStarted = isRequested || (isAuto && isSeen);
   const { lines, fetchedAt, error, retry } = useLines<TrendLine>(
-    `/api/movies/${encodeURIComponent(movieCd)}/trend`,
+    movieCd,
+    "trend",
     isStarted,
   );
 

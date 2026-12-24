@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { KOBIS_DAILY_CALL_LIMIT, KOBIS_SCRIPT_CALL_LIMIT } from "@/config/api";
 import { KOBIS_LIMIT_DIGEST, KOBIS_LIMIT_NOTICE } from "@/config/notices";
-import { countKobisCall, KobisLimitError, readKobisUsage } from "@/server/kobis/call-limit";
+import { countKobisCall, readKobisUsage } from "@/server/kobis/call-limit";
+import { KobisLimitError } from "@/server/kobis/limit-error";
 import { getDailyBoxOffice } from "@/server/kobis/client";
 
 const TODAY = new Date("2026-12-24T14:59:00Z");

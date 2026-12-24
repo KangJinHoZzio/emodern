@@ -1,5 +1,5 @@
 import { KOBIS_LIMIT_NOTICE, LOAD_FAILED } from "@/config/notices";
-import { KobisLimitError } from "@/server/kobis/call-limit";
+import { KobisLimitError } from "@/server/kobis/limit-error";
 import { loadRetention } from "@/server/movies";
 
 /** 결과를 저장하지 않으므로 캐시 금지 헤더를 붙입니다. */

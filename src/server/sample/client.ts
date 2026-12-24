@@ -1,4 +1,3 @@
-import "server-only";
 import sample from "@data/sample/movies.json";
 import { SEARCH_PAGE_SIZE, SEARCH_START_YEAR } from "@/config/search";
 import { SEGMENTS, type SegmentId } from "@/config/interest";

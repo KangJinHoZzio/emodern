@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { requestMovieApi } from "@/components/movie-api";
 import { LOAD_FAILED, RETENTION_BASIS, RETENTION_UNAVAILABLE } from "@/config/notices";
 import { formatBasis, formatMonthDay } from "@/lib/dates";
 import { formatTenth } from "@/lib/format";
@@ -41,7 +42,7 @@ export function RetentionButton({
   async function calculate() {
     setState({ status: "loading" });
     try {
-      const response = await fetch(`/api/movies/${encodeURIComponent(movieCd)}/retention`);
+      const response = await requestMovieApi(movieCd, "retention");
       const body = (await response.json()) as Retention | { error: string };
       setState("error" in body ? { status: "failed", message: body.error } : body);
     } catch {

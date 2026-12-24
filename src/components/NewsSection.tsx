@@ -1,11 +1,10 @@
+import { use } from "react";
 import { SourceSection } from "@/components/SourceSection";
 import { LOAD_FAILED } from "@/config/notices";
 import { ROW_NEWS_COUNT } from "@/config/search";
 import { formatCount } from "@/lib/format";
 import { splitHighlights } from "@/lib/highlight";
-import { loadNews } from "@/server/movies";
-import { getSampleNews } from "@/server/sample/client";
-import type { NewsItem } from "@/types/movie";
+import type { News, NewsItem } from "@/types/movie";
 
 function Highlighted({ html }: { html: string }) {
   return splitHighlights(html).map(({ text, isMatch }, index) =>
@@ -56,14 +55,8 @@ export function NewsTitles({ items, total }: { items: NewsItem[]; total: number 
 }
 
 /** 네이버 검색결과를 받은 순서 그대로 보여줍니다. 결과 사이나 앞뒤에 다른 내용을 넣지 마세요. */
-export async function NewsSection({
-  movieTitle,
-  isSample,
-}: {
-  movieTitle: string;
-  isSample: boolean;
-}) {
-  const news = isSample ? getSampleNews(movieTitle, new Date()) : await loadNews(movieTitle);
+export function NewsSection({ list, isSample }: { list: Promise<News>; isSample: boolean }) {
+  const news = use(list);
   if (news.status === "hidden") return null;
   return (
     <SourceSection source="naver" isSample={isSample}>

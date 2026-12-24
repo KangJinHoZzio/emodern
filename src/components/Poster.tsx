@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { asset } from "@/lib/asset";
 import type { Fetched, TmdbMovie } from "@/types/movie";
 
 const PLACEHOLDER = "/poster-placeholder.svg";
@@ -22,9 +23,9 @@ export function Poster({
   const posterPath = movie?.data.posterPath;
   const isLocal = movie?.source === "sample" || !posterPath;
   const src = !posterPath
-    ? PLACEHOLDER
+    ? asset(PLACEHOLDER)
     : isLocal
-      ? posterPath
+      ? asset(posterPath)
       : `https://image.tmdb.org/t/p/w342${posterPath}`;
   const alt = posterPath ? `${movie?.data.titleOriginal} 포스터` : "포스터 없음";
   return (

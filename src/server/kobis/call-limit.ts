@@ -2,21 +2,12 @@ import "server-only";
 import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { KOBIS_DAILY_CALL_LIMIT, KOBIS_SCRIPT_CALL_LIMIT } from "@/config/api";
-import { KOBIS_LIMIT_DIGEST, KOBIS_LIMIT_NOTICE } from "@/config/notices";
 import { todayInKorea } from "@/lib/dates";
 import { ApiError } from "@/server/http/fetch-json";
+import { KobisLimitError } from "@/server/kobis/limit-error";
 
 /** KOBIS가 하루 이용량을 넘었을 때 돌려주는 오류 코드 */
 const QUOTA_EXCEEDED = "320011";
-
-/** digest는 Next.js가 오류 화면까지 전달하는 값이라 안내 문구를 고르는 데 씁니다. */
-export class KobisLimitError extends Error {
-  readonly digest = KOBIS_LIMIT_DIGEST;
-  constructor(message = KOBIS_LIMIT_NOTICE) {
-    super(message);
-    this.name = "KobisLimitError";
-  }
-}
 
 interface Usage {
   /** 화면에서 부른 횟수 */

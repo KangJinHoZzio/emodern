@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { type ReactNode, Suspense } from "react";
+import { type ReactNode, Suspense, use } from "react";
 import { NewsTitles } from "@/components/NewsSection";
 import { People } from "@/components/People";
 import { Poster } from "@/components/Poster";
@@ -39,7 +39,7 @@ function Cell({
 }
 
 /** 연결된 TMDB 영화를 기다렸다가 칸 하나를 그립니다. */
-async function Linked({
+function Linked({
   code,
   list,
   children,
@@ -48,14 +48,14 @@ async function Linked({
   list: Promise<PosterList>;
   children: (movie: Fetched<TmdbMovie> | null) => ReactNode;
 }) {
-  const { posters } = await list;
+  const { posters } = use(list);
   return children(
     posters.find((poster: MoviePoster) => poster.kobisMovieCd === code)?.movie ?? null,
   );
 }
 
-async function NewsCell({ news }: { news: Promise<News> | undefined }) {
-  const result = await news;
+function NewsCell({ news }: { news: Promise<News> | undefined }) {
+  const result = news && use(news);
   if (result?.status === "failed") return <p>{LOAD_FAILED}</p>;
   if (result?.status !== "loaded" || result.items.length === 0) return EMPTY;
   return <NewsTitles items={result.items} total={result.total} />;

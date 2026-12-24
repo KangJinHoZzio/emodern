@@ -2,7 +2,8 @@ import { inspect } from "node:util";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { KOBIS_DAILY_CALL_LIMIT } from "@/config/api";
 import { findManualLink } from "@/matching/links";
-import { countKobisCall, KobisLimitError } from "@/server/kobis/call-limit";
+import { countKobisCall } from "@/server/kobis/call-limit";
+import { KobisLimitError } from "@/server/kobis/limit-error";
 import { getDailyBoxOffice, getKobisMovie } from "@/server/kobis/client";
 import {
   loadBoxOfficePosters,

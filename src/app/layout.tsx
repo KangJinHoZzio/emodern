@@ -3,7 +3,7 @@ import { Manrope, Noto_Sans_KR } from "next/font/google";
 import type { ReactNode } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { DEMO_NOTICE, SAMPLE_NOTICE } from "@/config/notices";
-import { getDataMode } from "@/server/env";
+import { getDataMode } from "@/server/data-mode";
 import "./globals.css";
 
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope" });

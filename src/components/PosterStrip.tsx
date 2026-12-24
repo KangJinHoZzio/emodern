@@ -1,3 +1,4 @@
+import { use } from "react";
 import { CoverFlow } from "@/components/CoverFlow";
 import { Poster } from "@/components/Poster";
 import { SourceSection } from "@/components/SourceSection";
@@ -5,7 +6,7 @@ import { LOAD_FAILED } from "@/config/notices";
 import type { PosterList } from "@/types/movie";
 
 /** KOBIS 목록과 분리해 두는 TMDB 영역. KOBIS의 순위, 제목, 관객수를 넣지 마세요. */
-export async function PosterStrip({
+export function PosterStrip({
   title,
   list,
   isSample,
@@ -14,7 +15,7 @@ export async function PosterStrip({
   list: Promise<PosterList>;
   isSample: boolean;
 }) {
-  const { posters, hasFailure } = await list;
+  const { posters, hasFailure } = use(list);
   if (posters.length === 0 && !hasFailure) return null;
   return (
     <SourceSection source="tmdb" title={title} isSample={isSample} isBoxed={false}>

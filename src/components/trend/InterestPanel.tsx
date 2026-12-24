@@ -22,7 +22,8 @@ export function InterestPanel({
   const [isRequested, setIsRequested] = useState(false);
   const [picked, setPicked] = useState<SegmentId | null>(null);
   const { lines, fetchedAt, error, retry } = useLines<InterestLine>(
-    `/api/movies/${encodeURIComponent(movieCd)}/interest`,
+    movieCd,
+    "interest",
     isRequested || (isAuto && isSeen),
   );
   const basis = lines.find((line) => "movies" in line);

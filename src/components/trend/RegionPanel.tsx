@@ -13,7 +13,8 @@ const RegionMap = dynamic(() => import("@/components/trend/RegionMap"), { ssr: f
 export function RegionPanel({ movieCd }: { movieCd: string }) {
   const [isStarted, setIsStarted] = useState(false);
   const { lines, fetchedAt, error, retry } = useLines<RegionLine>(
-    `/api/movies/${encodeURIComponent(movieCd)}/regions`,
+    movieCd,
+    "regions",
     isStarted,
   );
   const basis = lines.find((line) => "date" in line);

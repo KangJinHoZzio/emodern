@@ -1,4 +1,5 @@
 import { SEARCH_START_YEAR } from "@/config/search";
+import { SEARCH_ACTION } from "@/lib/asset";
 import { isAllYears } from "@/lib/search";
 import type { SearchQuery } from "@/types/movie";
 
@@ -13,7 +14,7 @@ export function SearchForm({
     (_, index) => currentYear - index,
   );
   return (
-    <form className="search-form" action="/search" role="search">
+    <form className="search-form" action={SEARCH_ACTION} role="search">
       <select name="year" defaultValue={String(years)} aria-label="개봉연도">
         <option value="recent">{isAllYears({ text, years: "recent" }) ? "전체 기간" : "최근 개봉작"}</option>
         <option value="upcoming">개봉 예정</option>

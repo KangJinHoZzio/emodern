@@ -1,6 +1,5 @@
-import "server-only";
 import { KOBIS_LIMIT_NOTICE, LOAD_FAILED } from "@/config/notices";
-import { KobisLimitError } from "@/server/kobis/call-limit";
+import { KobisLimitError } from "@/server/kobis/limit-error";
 import type { StreamEnd } from "@/types/movie";
 
 /**

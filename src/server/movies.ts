@@ -1,36 +1,38 @@
-import "server-only";
 import { addDays, isRetentionReady, previousDayInKorea, retentionReadyDate } from "@/lib/dates";
 import { KOBIS_BATCH_SIZE, NEWS_COUNT, NEWS_LANES, POSTER_BATCH_SIZE } from "@/config/api";
 import { REGIONS } from "@/config/regions";
 import { RETENTION_WEEKS } from "@/config/metrics";
+import { ROW_NEWS_COUNT } from "@/config/search";
 import { INTEREST_DAYS, INTEREST_LANES, INTEREST_MOVIES, SEGMENTS } from "@/config/interest";
 import { mapInOrder } from "@/lib/batches";
 import { searchKeywords, toShares } from "@/lib/interest";
 import { secondWeekRetention } from "@/lib/metrics";
 import { trendDates } from "@/lib/trend";
-import { getDataMode, hasNaverKeys } from "@/server/env";
-import {
-  getDailyAudience,
-  getDailyBoxOffice,
-  getKobisMovie,
-} from "@/server/kobis/client";
+import { getDataMode } from "@/server/data-mode";
 import {
   findLinkedTmdbMovie,
   findLinkedTmdbMovieByCode,
   findLinkedTmdbMovieFromSearch,
-} from "@/server/link-movie";
-import { searchNews } from "@/server/naver/client";
-import { getSearchRatios } from "@/server/naver/trend";
-import { getTmdbReviews } from "@/server/tmdb/client";
-import { scanSearch } from "@/server/search-scan";
+  getChannel,
+  getDailyAudience,
+  getDailyBoxOffice,
+  getKobisMovie,
+  getSearchRatios,
+  getTmdbReviews,
+  hasNaverKeys,
+  scanSearch,
+  searchNews,
+} from "@/server/live";
 import {
   getSampleBoxOffice,
   getSampleDailyAudience,
   getSampleKobisMovie,
   getSampleInterest,
+  getSampleNews,
   getSampleRegionalAudience,
   getSampleReviews,
   getSampleTmdbMovie,
+  getSampleTrailers,
   searchSampleMovies,
 } from "@/server/sample/client";
 import type {
@@ -47,12 +49,19 @@ import type {
   Review,
   Retention,
   SearchQuery,
+  TmdbDetails,
   TmdbLink,
   TmdbMovie,
   TrendLine,
 } from "@/types/movie";
 
-/** 화면이 부르는 유일한 입구. DATA_MODE에 따라 샘플 또는 실제 API를 고릅니다. */
+/**
+ * 화면이 부르는 유일한 입구. DATA_MODE에 따라 샘플 또는 실제 API를 고릅니다.
+ * GitHub Pages에서는 이 파일이 브라우저에서 돌므로 서버 전용 모듈은 live.ts로만 가져오세요.
+ */
+
+/** 평가한 사람이 이보다 적으면 한두 명의 점수에 크게 흔들려 만족도를 보여주지 않습니다. */
+const MIN_VOTES = 10;
 
 export async function loadBoxOffice(): Promise<Fetched<BoxOfficeEntry[]>> {
   const now = new Date();
@@ -140,6 +149,11 @@ export async function loadNews(movieTitle: string, count = NEWS_COUNT): Promise<
   }
 }
 
+/** 상세 화면의 뉴스. 샘플 모드에서는 가상 기사를 줍니다. */
+export async function loadMovieNews(movieTitle: string): Promise<News> {
+  return getDataMode() === "sample" ? getSampleNews(movieTitle, new Date()) : loadNews(movieTitle);
+}
+
 /**
  * 영화코드별 뉴스. 네이버에 요청이 몰리지 않게 몇 줄로 나눠 차례로 부릅니다.
  * 먼저 온 행부터 보여줄 수 있도록 기다리지 않고 약속을 돌려줍니다.
@@ -157,6 +171,18 @@ export function loadNewsByMovie(
       return [kobisMovieCd, news];
     }),
   );
+}
+
+/** 검색 화면에 필요한 값. 모든 영역이 KOBIS 조회 한 번과 TMDB 연결 한 번을 함께 씁니다. */
+export function loadSearchScreen(query: SearchQuery) {
+  const page = loadSearch(query);
+  return {
+    results: page.then((found) => ({
+      page: found,
+      news: loadNewsByMovie(found.data.movies, ROW_NEWS_COUNT),
+    })),
+    list: page.then(({ data }) => loadSearchPosters(data.movies)),
+  };
 }
 
 export async function loadSearch(query: SearchQuery): Promise<Fetched<KobisSearchPage>> {
@@ -242,6 +268,29 @@ export async function loadReviews(tmdbId: number): Promise<{ reviews: Review[]; 
     console.error("리뷰 조회 실패:", error instanceof Error ? error.message : "알 수 없는 오류");
     return { reviews: [], total: 0 };
   }
+}
+
+/** 상세 화면의 TMDB 영역에 필요한 값을 모읍니다. */
+export async function loadTmdbDetails(kobisMovie: KobisMovie): Promise<TmdbDetails> {
+  const link = await loadTmdbLink(kobisMovie);
+  if (link.status !== "linked") return link;
+  const { data, source } = link.movie;
+  const isSample = source === "sample";
+  const { trailer, officialTrailers } = isSample ? getSampleTrailers() : data;
+  const score = data.score !== null && data.score.votes >= MIN_VOTES ? data.score : null;
+  const [channel, { reviews, total }] = await Promise.all([
+    trailer && !isSample ? getChannel(trailer.youtubeId) : null,
+    score ? loadReviews(data.tmdbId) : { reviews: [], total: 0 },
+  ]);
+  const others = officialTrailers.filter(({ youtubeId }) => youtubeId !== trailer?.youtubeId);
+  return {
+    ...link,
+    trailers: trailer ? [trailer, ...others] : [],
+    channel,
+    score,
+    reviews,
+    reviewTotal: total,
+  };
 }
 
 /**

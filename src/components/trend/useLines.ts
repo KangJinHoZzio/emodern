@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { type MovieApi, requestMovieApi } from "@/components/movie-api";
 import { LOAD_FAILED } from "@/config/notices";
 import type { StreamEnd } from "@/types/movie";
 
@@ -11,8 +12,12 @@ interface Lines<T> {
 
 const EMPTY = { lines: [], fetchedAt: null, error: null };
 
-/** isStarted가 되면 url의 응답을 줄 단위로 받는 대로 돌려줍니다. 화면을 떠나면 받기를 멈춥니다. */
-export function useLines<T extends object>(url: string, isStarted: boolean) {
+/** isStarted가 되면 조회해 응답을 줄 단위로 받는 대로 돌려줍니다. 화면을 떠나면 받기를 멈춥니다. */
+export function useLines<T extends object>(
+  movieCd: string,
+  api: Exclude<MovieApi, "retention">,
+  isStarted: boolean,
+) {
   const [state, setState] = useState<Lines<T>>(EMPTY);
   const [attempt, setAttempt] = useState(0);
 
@@ -22,12 +27,13 @@ export function useLines<T extends object>(url: string, isStarted: boolean) {
     setState(EMPTY);
 
     async function load() {
-      const response = await fetch(url, { signal: abort.signal });
+      const response = await requestMovieApi(movieCd, api, abort.signal);
       if (!response.ok || !response.body) throw new Error(`응답 ${response.status}`);
       const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
       let rest = "";
       for (;;) {
         const { value, done } = await reader.read();
+        if (abort.signal.aborted) return void reader.cancel();
         // 마지막 줄 없이 끊겼으면 다 받지 못한 것입니다.
         if (done) throw new Error("응답이 중간에 끊겼습니다");
         const parts = (rest + value).split("\n");
@@ -49,7 +55,7 @@ export function useLines<T extends object>(url: string, isStarted: boolean) {
       if (!abort.signal.aborted) setState((previous) => ({ ...previous, error: LOAD_FAILED }));
     });
     return () => abort.abort();
-  }, [url, isStarted, attempt]);
+  }, [movieCd, api, isStarted, attempt]);
 
   return { ...state, retry: () => setAttempt((count) => count + 1) };
 }

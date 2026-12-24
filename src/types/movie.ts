@@ -130,6 +130,21 @@ export type TmdbLink =
   | { status: "hidden" }
   | { status: "failed" };
 
+/** 상세 화면의 TMDB 영역에 필요한 값 */
+export type TmdbDetails =
+  | {
+      status: "linked";
+      movie: Fetched<TmdbMovie>;
+      /** 첫 영상이 큰 화면에 나옵니다. */
+      trailers: Trailer[];
+      channel: { name: string; url: string } | null;
+      /** 평가한 사람이 적으면 null */
+      score: TmdbMovie["score"];
+      reviews: Review[];
+      reviewTotal: number;
+    }
+  | Exclude<TmdbLink, { status: "linked" }>;
+
 /** TMDB에 등록된 YouTube 예고편 */
 export interface Trailer {
   youtubeId: string;
