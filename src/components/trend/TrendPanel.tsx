@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { useLines, useSeen } from "@/components/trend/useLines";
+import { useLines } from "@/components/trend/useLines";
 import { formatBasis, formatMonthDay } from "@/lib/dates";
 import { formatCount } from "@/lib/format";
 import { buildTrend, missingLabel } from "@/lib/trend";
@@ -31,29 +31,14 @@ function DailyTable({ trend, movieCd, openDate }: { trend: Trend; movieCd: strin
   );
 }
 
-/** 화면에 들어오면 조회를 시작하고, 받은 날까지 그려 나갑니다. 결과는 저장하지 않습니다. */
-export function TrendPanel({
-  movieCd,
-  openDate,
-  isAuto,
-}: {
-  movieCd: string;
-  openDate: string;
-  /** false면 버튼을 눌러야 조회합니다. */
-  isAuto: boolean;
-}) {
-  const { ref, isSeen } = useSeen<HTMLDivElement>();
+/** 버튼을 눌러야 조회하고, 받은 날까지 그려 나갑니다. 결과는 저장하지 않습니다. */
+export function TrendPanel({ movieCd, openDate }: { movieCd: string; openDate: string }) {
   const [isRequested, setIsRequested] = useState(false);
-  const isStarted = isRequested || (isAuto && isSeen);
-  const { lines, fetchedAt, error, retry } = useLines<TrendLine>(
-    movieCd,
-    "trend",
-    isStarted,
-  );
+  const { lines, fetchedAt, error, retry } = useLines<TrendLine>(movieCd, "trend", isRequested);
 
-  if (!isAuto && !isRequested) {
+  if (!isRequested) {
     return (
-      <div ref={ref} className="trend-panel">
+      <div className="trend-panel">
         <button type="button" onClick={() => setIsRequested(true)}>
           이번 달 순위 보기
         </button>
@@ -69,7 +54,7 @@ export function TrendPanel({
 
   if (error !== null) {
     return (
-      <div ref={ref} className="trend-panel">
+      <div className="trend-panel">
         <p role="alert">{error}</p>
         <button type="button" onClick={retry}>
           다시 불러오기
@@ -78,7 +63,7 @@ export function TrendPanel({
     );
   }
   return (
-    <div ref={ref} className="trend-panel">
+    <div className="trend-panel">
       {isMissing ? (
         <p>
           {formatMonthDay(dates[0] ?? "")}~{formatMonthDay(dates.at(-1) ?? "")}에 전국 10위 안에 든

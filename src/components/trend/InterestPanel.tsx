@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useLines, useSeen } from "@/components/trend/useLines";
+import { useLines } from "@/components/trend/useLines";
 import { AGES, GENDERS, INTEREST_STEPS, SEGMENTS, type SegmentId } from "@/config/interest";
 import { formatBasis, formatMonthDay } from "@/lib/dates";
 import { interestStep } from "@/lib/interest";
@@ -9,22 +9,14 @@ import type { InterestLine } from "@/types/movie";
 
 const TOO_FEW = "자료 적음";
 
-/** 화면에 들어오면 조회하고, 받은 칸부터 채웁니다. 결과는 저장하지 않습니다. */
-export function InterestPanel({
-  movieCd,
-  isAuto,
-}: {
-  movieCd: string;
-  /** false면 버튼을 눌러야 조회합니다. */
-  isAuto: boolean;
-}) {
-  const { ref, isSeen } = useSeen<HTMLDivElement>();
+/** 버튼을 눌러야 조회하고, 받은 칸부터 채웁니다. 결과는 저장하지 않습니다. */
+export function InterestPanel({ movieCd }: { movieCd: string }) {
   const [isRequested, setIsRequested] = useState(false);
   const [picked, setPicked] = useState<SegmentId | null>(null);
   const { lines, fetchedAt, error, retry } = useLines<InterestLine>(
     movieCd,
     "interest",
-    isRequested || (isAuto && isSeen),
+    isRequested,
   );
   const basis = lines.find((line) => "movies" in line);
   const segments = SEGMENTS.map(({ id, name }) => {
@@ -37,18 +29,16 @@ export function InterestPanel({
   // 고르기 전에는 이 영화의 비중이 가장 큰 층을 보여줍니다.
   const shown = segments.find(({ id }) => id === picked) ?? (fetchedAt === null ? undefined : top);
 
-  if (!isAuto && !isRequested) {
+  if (!isRequested) {
     return (
-      <div ref={ref}>
-        <button type="button" onClick={() => setIsRequested(true)}>
-          성별·나이대별 검색 비중 보기
-        </button>
-      </div>
+      <button type="button" onClick={() => setIsRequested(true)}>
+        성별·나이대별 검색 비중 보기
+      </button>
     );
   }
   if (error !== null) {
     return (
-      <div ref={ref}>
+      <div>
         <p role="alert">{error}</p>
         <button type="button" onClick={retry}>
           다시 불러오기
@@ -57,7 +47,7 @@ export function InterestPanel({
     );
   }
   return (
-    <div ref={ref} className="interest">
+    <div className="interest">
       <p>
         관객수가 아니라 <strong>네이버 검색량</strong>으로 본 관심도입니다. 각 칸은 그 층이 비교
         영화들을 검색한 양 가운데 이 영화가 차지한 비중입니다.

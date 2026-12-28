@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { type MovieApi, requestMovieApi } from "@/components/movie-api";
 import { LOAD_FAILED } from "@/config/notices";
 import type { StreamEnd } from "@/types/movie";
@@ -58,24 +58,4 @@ export function useLines<T extends object>(
   }, [movieCd, api, isStarted, attempt]);
 
   return { ...state, retry: () => setAttempt((count) => count + 1) };
-}
-
-/** 요소가 화면에 한 번이라도 들어왔는지 */
-export function useSeen<E extends Element>() {
-  const ref = useRef<E>(null);
-  const [isSeen, setIsSeen] = useState(false);
-  useEffect(() => {
-    if (!ref.current) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        setIsSeen(true);
-        observer.disconnect();
-      },
-      { threshold: 0.2 },
-    );
-    observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
-  return { ref, isSeen };
 }

@@ -6,7 +6,6 @@ import { TmdbSection } from "@/components/TmdbSection";
 import { InterestPanel } from "@/components/trend/InterestPanel";
 import { RegionPanel } from "@/components/trend/RegionPanel";
 import { TrendPanel } from "@/components/trend/TrendPanel";
-import { AUTO_TREND_DAYS } from "@/config/api";
 import {
   daysBetween,
   formatBasis,
@@ -33,7 +32,6 @@ export function MovieView({
     openDate === null
       ? null
       : daysBetween(openDate, previousDayInKorea(new Date(kobis.fetchedAt)));
-  const isAuto = daysOpen !== null && daysOpen <= AUTO_TREND_DAYS;
   const isReady = openDate !== null && isRetentionReady(openDate, new Date(kobis.fetchedAt));
 
   return (
@@ -69,7 +67,7 @@ export function MovieView({
       {openDate !== null && daysOpen !== null && daysOpen >= 0 && (
         <div className="flow-row">
           <SourceSection source="kobis" title="흥행 흐름" isSample={isSample}>
-            <TrendPanel movieCd={movie.kobisMovieCd} openDate={openDate} isAuto={isAuto} />
+            <TrendPanel movieCd={movie.kobisMovieCd} openDate={openDate} />
           </SourceSection>
           <SourceSection source="kobis" title="지역별 관객수" isSample={isSample}>
             <RegionPanel movieCd={movie.kobisMovieCd} />
@@ -78,7 +76,7 @@ export function MovieView({
       )}
       {daysOpen !== null && daysOpen >= 0 && (
         <SourceSection source="naverTrend" isSample={isSample}>
-          <InterestPanel movieCd={movie.kobisMovieCd} isAuto={isAuto} />
+          <InterestPanel movieCd={movie.kobisMovieCd} />
         </SourceSection>
       )}
       <Suspense>

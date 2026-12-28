@@ -11,9 +11,6 @@ export const KOBIS_SCRIPT_CALL_LIMIT = 500;
 /** KOBIS는 약관에 따라 캐시하지 않습니다. TMDB만 24시간 캐시합니다. */
 export const TMDB_CACHE_SECONDS = 60 * 60 * 24;
 
-/** 개봉한 지 이 날수가 지난 영화는 순위에 들 일이 드물어, 흥행 흐름과 검색 관심도를 버튼을 눌러야 조회합니다. */
-export const AUTO_TREND_DAYS = 90;
-
 /** 순위 변화와 지역별 조회에서 KOBIS에 동시에 보낼 요청 수 */
 export const KOBIS_BATCH_SIZE = 9;
 

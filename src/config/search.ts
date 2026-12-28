@@ -35,7 +35,7 @@ export const ORDER_SAMPLE_SIZE = 100;
 export const MAX_LIST_CALLS = 3;
 export const MAX_AUDIT_CALLS = 40;
 
-/** 둘러보는 목록에서 포스터가 없는 영화를 뺄지. 실제 속도와 호출 수를 재기 전이라 꺼 두었습니다. */
+/** 둘러보는 목록에서 포스터가 없는 영화를 뺄지. 첫 쪽이 8.2초 걸려(2026-12-28 측정, 기준 7초) 꺼 두었습니다. */
 export const IS_POSTER_ONLY_LIST: boolean = false;
 
 /** 포스터가 있는 영화만 보여줄 때, 한 쪽을 채우려고 TMDB에서 확인하는 최대 편수와 동시에 확인할 편수 */
