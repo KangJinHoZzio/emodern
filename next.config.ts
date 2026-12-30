@@ -30,7 +30,11 @@ const pagesConfig: NextConfig = {
   images: { unoptimized: true },
   // 주소 형식을 만드는 파일이 달라 여기서는 건너뜁니다. 타입 검사는 npm run typecheck가 합니다.
   typescript: { ignoreBuildErrors: true },
-  env: { NEXT_PUBLIC_BASE_PATH: "/emodern" },
+  env: {
+    NEXT_PUBLIC_BASE_PATH: "/emodern",
+    // 실제 박스오피스를 조회하는 서버 주소. 비어 있으면 버튼이 나오지 않습니다.
+    NEXT_PUBLIC_BOX_OFFICE_API: process.env.BOX_OFFICE_API ?? "",
+  },
   turbopack: {
     resolveAlias: {
       "@/server/live": "./src/static/live.ts",

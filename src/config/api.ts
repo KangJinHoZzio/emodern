@@ -8,6 +8,13 @@ export const KOBIS_DAILY_CALL_LIMIT = 2_500;
 /** 그중 확인용 스크립트가 하루에 쓸 수 있는 횟수. 나머지는 화면 몫으로 남깁니다. */
 export const KOBIS_SCRIPT_CALL_LIMIT = 500;
 
+/** 실제 박스오피스(/api/box-office)를 부를 수 있는 다른 주소. GitHub Pages 사이트입니다. */
+export const ALLOWED_ORIGINS = ["https://kangjinhozzio.github.io"];
+
+/** 한 방문자가 1분에 실제 박스오피스를 조회할 수 있는 횟수 */
+export const VISITOR_LIMIT = 5;
+export const VISITOR_WINDOW_MS = 60_000;
+
 /** KOBIS는 약관에 따라 캐시하지 않습니다. TMDB만 24시간 캐시합니다. */
 export const TMDB_CACHE_SECONDS = 60 * 60 * 24;
 

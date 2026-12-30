@@ -15,10 +15,13 @@ export function BoxOfficeTable({
   entries,
   baseDate,
   posters,
+  isLinked = true,
 }: {
   entries: BoxOfficeEntry[];
   baseDate: string;
   posters?: MoviePoster[];
+  /** 상세 화면이 없는 곳에서는 false */
+  isLinked?: boolean;
 }) {
   if (entries.length === 0) return <p>표시할 순위가 없습니다.</p>;
   return (
@@ -73,9 +76,13 @@ export function BoxOfficeTable({
                 </td>
               )}
               <th scope="row" role="rowheader">
-                <Link href={`/movies/${entry.kobisMovieCd}`} className="movie-link">
-                  {entry.title}
-                </Link>
+                {isLinked ? (
+                  <Link href={`/movies/${entry.kobisMovieCd}`} className="movie-link">
+                    {entry.title}
+                  </Link>
+                ) : (
+                  entry.title
+                )}
                 {entry.screens < SMALL_RELEASE_SCREENS && (
                   <span className="badge">{SMALL_RELEASE_NOTICE}</span>
                 )}

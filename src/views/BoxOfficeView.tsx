@@ -1,5 +1,6 @@
 import { Suspense, use } from "react";
 import { BoxOfficeTable } from "@/components/BoxOfficeTable";
+import { LiveBoxOffice } from "@/components/LiveBoxOffice";
 import { PosterStrip, PosterStripSkeleton } from "@/components/PosterStrip";
 import { Skeleton } from "@/components/Skeleton";
 import { SourceSection } from "@/components/SourceSection";
@@ -7,6 +8,7 @@ import { PREVIOUS_DAY_NOTICE, SCREEN_LIMIT_NOTICE } from "@/config/notices";
 import { formatBasis, previousDayInKorea } from "@/lib/dates";
 import type { BoxOfficeEntry, Fetched, PosterList } from "@/types/movie";
 
+const TITLE = "박스오피스";
 const POSTER_TITLE = "상영작 포스터";
 
 interface BoxOfficeData {
@@ -33,15 +35,21 @@ function BoxOffice({ boxOffice, list }: BoxOfficeData) {
 }
 
 export function BoxOfficeView({ boxOffice, list, isSample }: BoxOfficeData & { isSample: boolean }) {
-  return (
+  const content = (
     <>
-      <h1>박스오피스</h1>
       <Suspense fallback={<PosterStripSkeleton title={POSTER_TITLE} />}>
         <PosterStrip title={POSTER_TITLE} list={list} isSample={isSample} />
       </Suspense>
       <Suspense fallback={<Skeleton lines={10} />}>
         <BoxOffice boxOffice={boxOffice} list={list} />
       </Suspense>
+    </>
+  );
+  if (isSample) return <LiveBoxOffice title={TITLE}>{content}</LiveBoxOffice>;
+  return (
+    <>
+      <h1>{TITLE}</h1>
+      {content}
     </>
   );
 }

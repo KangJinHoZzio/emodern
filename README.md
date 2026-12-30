@@ -53,6 +53,12 @@ KOBIS를 부르는 스크립트를 새로 만들 때는 `src/server/kobis/client
 
 `main`에 올리면 GitHub Actions(`.github/workflows/pages.yml`)가 테스트한 뒤 샘플 데이터 사이트를 게시합니다. API 키는 쓰지 않습니다. 서버가 없으므로 `src/app`의 `*.static.tsx`가 입구가 되고, 화면은 보는 날을 기준으로 브라우저에서 만듭니다. 화면(`src/views`)과 계산(`src/server/movies.ts`)은 서버용과 같은 코드를 쓰며, 실제 API를 부르는 `src/server/live.ts`는 빌드할 때 `src/static/live.ts`로 바뀌어 빠집니다(`next.config.ts`).
 
+### 실제 박스오피스 조회 버튼
+
+샘플 모드의 박스오피스 화면에서 "실제 박스오피스 조회하기"를 누르면 샘플 포스터와 순위표가 KOBIS의 어제 순위 10편으로 바뀝니다. 누를 때마다 `/api/box-office`가 KOBIS를 한 번 부르고 결과는 저장하지 않습니다. `DATA_MODE=sample`이어도 `KOBIS_API_KEY`가 있어야 합니다. 실패하면 안내를 띄우고 샘플을 그대로 둡니다. 실제 영화는 상세 화면이 없어 링크를 걸지 않습니다.
+
+GitHub Pages에는 서버가 없으므로 이 주소를 부를 서버가 따로 필요합니다. `BOX_OFFICE_API`에 서버의 `/api/box-office` 전체 주소를 넣고 `npm run build:pages`를 실행하면 버튼이 나오고, 비어 있으면 나오지 않습니다. 서버는 `src/config/api.ts`의 `ALLOWED_ORIGINS`와 자기 사이트에서 온 요청만 받고, 한 방문자가 1분에 5회까지만 조회하게 합니다. 이 횟수와 하루 호출 횟수는 서버마다 따로 셉니다.
+
 ### 저장소에 없는 파일
 
 KOBIS 영화코드가 든 `data/matching/movie-links.json`과 `data/validation/`은 공개하지 않습니다. 없어도 실행되며, 이때는 자동 매칭만 씁니다. 직접 확인한 연결을 쓰려면 `data/matching/movie-links.example.json`과 같은 형식으로 `movie-links.json`을 만드세요. 검증 파일은 `validate:pick`과 `validate:matching`이 새로 만듭니다.
@@ -76,6 +82,7 @@ emodern/
 │  │  ├─ movies/[movieCd]/        영화 상세
 │  │  ├─ search/                  검색
 │  │  ├─ about/                   출처와 고지 문구
+│  │  ├─ api/box-office/          실제 박스오피스 조회 버튼용
 │  │  └─ api/movies/[movieCd]/
 │  │     ├─ retention/            유지율 계산
 │  │     ├─ trend/                순위와 관객수 변화
