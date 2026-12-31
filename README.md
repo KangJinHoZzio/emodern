@@ -9,7 +9,7 @@ KOBIS와 TMDB를 연동하는 과제·포트폴리오용 비상업 영화 데모
 | <a href="https://kangjinhozzio.github.io/emodern/"><img src="docs/qr/emodern-site.png" width="260" alt="emodern 사이트 QR코드"></a> | <a href="https://github.com/KangJinHoZzio/emodern"><img src="docs/qr/emodern-github.png" width="260" alt="emodern GitHub 저장소 QR코드"></a> |
 | https://kangjinhozzio.github.io/emodern/ | https://github.com/KangJinHoZzio/emodern |
 
-사이트는 실제 영화가 아닌 가상의 샘플 데이터로 보여 줍니다.
+사이트는 가상의 샘플 데이터로 열리고, 박스오피스 화면에서 "실시간 업데이트"를 누르면 KOBIS의 어제 순위를 불러옵니다.
 
 ## 소개
 
