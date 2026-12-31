@@ -58,7 +58,7 @@ export function LiveBoxOffice({ title, children }: { title: string; children: Re
               else if (!isLoading) void load();
             }}
           >
-            {isLive ? "샘플로 돌아가기" : isLoading ? "조회하는 중입니다" : "실제 박스오피스 조회하기"}
+            {isLive ? "샘플로 돌아가기" : isLoading ? "조회하는 중입니다" : "실시간 업데이트"}
           </button>
         )}
       </div>

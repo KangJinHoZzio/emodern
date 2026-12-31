@@ -55,9 +55,9 @@ KOBIS를 부르는 스크립트를 새로 만들 때는 `src/server/kobis/client
 
 ### 실제 박스오피스 조회 버튼
 
-샘플 모드의 박스오피스 화면에서 "실제 박스오피스 조회하기"를 누르면 샘플 포스터와 순위표가 KOBIS의 어제 순위 10편으로 바뀝니다. 누를 때마다 `/api/box-office`가 KOBIS를 한 번 부르고 결과는 저장하지 않습니다. `DATA_MODE=sample`이어도 `KOBIS_API_KEY`가 있어야 합니다. 실패하면 안내를 띄우고 샘플을 그대로 둡니다. 실제 영화는 상세 화면이 없어 링크를 걸지 않습니다.
+샘플 모드의 박스오피스 화면에서 "실시간 업데이트"를 누르면 샘플 포스터와 순위표가 KOBIS의 어제 순위 10편으로 바뀝니다. 누를 때마다 `/api/box-office`가 KOBIS를 한 번 부르고 결과는 저장하지 않습니다. `DATA_MODE=sample`이어도 `KOBIS_API_KEY`가 있어야 합니다. 실패하면 안내를 띄우고 샘플을 그대로 둡니다. 실제 영화는 상세 화면이 없어 링크를 걸지 않습니다.
 
-GitHub Pages에는 서버가 없으므로 이 주소를 부를 서버가 따로 필요합니다. `BOX_OFFICE_API`에 서버의 `/api/box-office` 전체 주소를 넣고 `npm run build:pages`를 실행하면 버튼이 나오고, 비어 있으면 나오지 않습니다. 서버는 `src/config/api.ts`의 `ALLOWED_ORIGINS`와 자기 사이트에서 온 요청만 받고, 한 방문자가 1분에 5회까지만 조회하게 합니다. 이 횟수와 하루 호출 횟수는 서버마다 따로 셉니다.
+GitHub Pages에는 서버가 없으므로 구글 앱스 스크립트를 중간 서버로 씁니다(설치는 `apps-script/README.md`). 저장소 변수 `BOX_OFFICE_API`에 그 주소를 넣으면 게시할 때 연결됩니다. PC에서는 `BOX_OFFICE_API`에 앱스 스크립트나 다른 서버의 `/api/box-office` 전체 주소를 넣고 `npm run build:pages`를 실행하면 버튼이 나오고, 비어 있으면 나오지 않습니다. `/api/box-office`는 `src/config/api.ts`의 `ALLOWED_ORIGINS`와 자기 사이트에서 온 요청만 받고, 한 방문자가 1분에 5회까지만 조회하게 합니다. 이 횟수와 하루 호출 횟수는 서버마다 따로 셉니다.
 
 ### 저장소에 없는 파일
 
@@ -67,6 +67,7 @@ KOBIS 영화코드가 든 `data/matching/movie-links.json`과 `data/validation/`
 
 ```text
 emodern/
+├─ apps-script/       실시간 업데이트용 중간 서버(구글 앱스 스크립트)
 ├─ data/
 │  ├─ map/             시·도 지도 윤곽(Natural Earth)
 │  ├─ matching/        직접 확인한 ID 연결 파일(저장소에는 예시만)

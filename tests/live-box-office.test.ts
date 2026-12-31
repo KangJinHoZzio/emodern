@@ -79,7 +79,7 @@ describe("실제 박스오피스 조회", () => {
 describe("실제 박스오피스 버튼", () => {
   it("누르기 전에는 샘플과 버튼만 보여주고 조회하지 않는다", () => {
     const html = renderToStaticMarkup(createElement(LiveBoxOffice, { title: "박스오피스", children: "샘플 순위" }));
-    expect(html).toContain("실제 박스오피스 조회하기");
+    expect(html).toContain("실시간 업데이트");
     expect(html).toContain("샘플 순위");
     expect(fetchMock).not.toHaveBeenCalled();
   });

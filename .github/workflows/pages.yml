@@ -28,6 +28,9 @@ jobs:
       - run: npm test
       - run: npm run typecheck
       - run: npm run build:pages
+        env:
+          # 실시간 업데이트 버튼이 부를 주소. 저장소 변수가 없으면 버튼이 나오지 않습니다.
+          BOX_OFFICE_API: ${{ vars.BOX_OFFICE_API }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: out
