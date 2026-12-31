@@ -4,7 +4,9 @@ export const KOBIS_NOTICE = "통합전산망 오픈 API 이용";
 export const TMDB_NOTICE =
   "This product uses the TMDB API but is not endorsed or certified by TMDB.";
 export const LOAD_FAILED = "지금 불러올 수 없습니다";
-export const LIVE_NOTICE = "실제 데이터를 보고 있습니다.";
+export const LIVE_NOTICE =
+  "실제 데이터를 보고 있습니다. 포스터는 실제 포스터가 아니라 영화 제목으로 그린 그림입니다.";
+export const POSTER_TITLE = "상영작 포스터";
 export const TOO_MANY_VISITS = "연달아 조회했습니다. 1분 뒤에 다시 눌러 주세요.";
 export const KOBIS_LIMIT_DIGEST = "KOBIS_DAILY_LIMIT";
 export const KOBIS_LIMIT_NOTICE =

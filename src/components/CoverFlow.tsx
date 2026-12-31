@@ -15,7 +15,8 @@ const SWIPE_PX = 40;
 export interface Cover {
   id: string;
   title: string;
-  href: string;
+  /** 상세 화면이 없으면 비워 둡니다. */
+  href?: string;
   poster: ReactNode;
 }
 
@@ -108,14 +109,18 @@ export function CoverFlow({ covers }: { covers: Cover[] }) {
                 } as CSSProperties
               }
             >
-              <Link
-                href={href}
-                aria-label={title}
-                tabIndex={isCenter ? undefined : -1}
-                draggable={false}
-              >
-                {poster}
-              </Link>
+              {href ? (
+                <Link
+                  href={href}
+                  aria-label={title}
+                  tabIndex={isCenter ? undefined : -1}
+                  draggable={false}
+                >
+                  {poster}
+                </Link>
+              ) : (
+                <div className="cover-face">{poster}</div>
+              )}
             </li>
           );
         })}

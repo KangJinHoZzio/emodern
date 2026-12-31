@@ -2,10 +2,13 @@
 
 import { type ReactNode, useState } from "react";
 import { BoxOfficeTable } from "@/components/BoxOfficeTable";
+import { CoverFlow } from "@/components/CoverFlow";
 import { SourceSection } from "@/components/SourceSection";
+import { TitlePoster } from "@/components/TitlePoster";
 import {
   LIVE_NOTICE,
   LOAD_FAILED,
+  POSTER_TITLE,
   PREVIOUS_DAY_NOTICE,
   SCREEN_LIMIT_NOTICE,
 } from "@/config/notices";
@@ -66,23 +69,38 @@ export function LiveBoxOffice({ title, children }: { title: string; children: Re
         {isLive && LIVE_NOTICE}
         {state.status === "sample" && state.error && `${state.error.replace(/\.$/, "")}. 샘플 데이터를 계속 보여줍니다.`}
       </p>
-      {isLive ? <LiveTable result={state.result} /> : children}
+      {isLive ? <LiveContent result={state.result} /> : children}
     </div>
   );
 }
 
-function LiveTable({ result: { data, baseDate, fetchedAt } }: { result: Fetched<BoxOfficeEntry[]> }) {
+/** 샘플 화면(BoxOfficeView)과 같은 구성으로 KOBIS 값만 보여줍니다. */
+function LiveContent({ result: { data, baseDate, fetchedAt } }: { result: Fetched<BoxOfficeEntry[]> }) {
   return (
-    <SourceSection source="kobis" isSample={false}>
-      <p>
-        {formatBasis(baseDate, fetchedAt)}. {PREVIOUS_DAY_NOTICE}
-      </p>
-      <BoxOfficeTable
-        entries={data}
-        baseDate={baseDate ?? previousDayInKorea(new Date(fetchedAt))}
-        isLinked={false}
-      />
-      <p className="credit">{SCREEN_LIMIT_NOTICE}</p>
-    </SourceSection>
+    <>
+      {data.length > 0 && (
+        <SourceSection source="kobis" title={POSTER_TITLE} isSample={false} isBoxed={false}>
+          <CoverFlow
+            covers={data.map(({ kobisMovieCd, title, rank }) => ({
+              id: kobisMovieCd,
+              title,
+              poster: <TitlePoster title={title} rank={rank} />,
+            }))}
+          />
+        </SourceSection>
+      )}
+      <SourceSection source="kobis" isSample={false}>
+        <p>
+          {formatBasis(baseDate, fetchedAt)}. {PREVIOUS_DAY_NOTICE}
+        </p>
+        <BoxOfficeTable
+          entries={data}
+          baseDate={baseDate ?? previousDayInKorea(new Date(fetchedAt))}
+          renderPoster={({ title, rank }) => <TitlePoster title={title} rank={rank} />}
+          isLinked={false}
+        />
+        <p className="credit">{SCREEN_LIMIT_NOTICE}</p>
+      </SourceSection>
+    </>
   );
 }

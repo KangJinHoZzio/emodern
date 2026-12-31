@@ -1,15 +1,15 @@
 import { Suspense, use } from "react";
 import { BoxOfficeTable } from "@/components/BoxOfficeTable";
 import { LiveBoxOffice } from "@/components/LiveBoxOffice";
+import { Poster } from "@/components/Poster";
 import { PosterStrip, PosterStripSkeleton } from "@/components/PosterStrip";
 import { Skeleton } from "@/components/Skeleton";
 import { SourceSection } from "@/components/SourceSection";
-import { PREVIOUS_DAY_NOTICE, SCREEN_LIMIT_NOTICE } from "@/config/notices";
+import { POSTER_TITLE, PREVIOUS_DAY_NOTICE, SCREEN_LIMIT_NOTICE } from "@/config/notices";
 import { formatBasis, previousDayInKorea } from "@/lib/dates";
 import type { BoxOfficeEntry, Fetched, PosterList } from "@/types/movie";
 
 const TITLE = "박스오피스";
-const POSTER_TITLE = "상영작 포스터";
 
 interface BoxOfficeData {
   boxOffice: Promise<Fetched<BoxOfficeEntry[]>>;
@@ -27,7 +27,16 @@ function BoxOffice({ boxOffice, list }: BoxOfficeData) {
       <BoxOfficeTable
         entries={data}
         baseDate={baseDate ?? previousDayInKorea(new Date(fetchedAt))}
-        posters={posters}
+        renderPoster={
+          posters &&
+          (({ kobisMovieCd }) => (
+            <Poster
+              movie={posters.find((poster) => poster.kobisMovieCd === kobisMovieCd)?.movie ?? null}
+              width={48}
+              isDecorative
+            />
+          ))
+        }
       />
       <p className="credit">{SCREEN_LIMIT_NOTICE}</p>
     </SourceSection>

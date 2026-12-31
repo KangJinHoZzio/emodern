@@ -1,39 +1,39 @@
 import Link from "next/link";
-import { Poster } from "@/components/Poster";
+import type { ReactNode } from "react";
 import { SMALL_RELEASE_SCREENS } from "@/config/metrics";
 import { SMALL_RELEASE_NOTICE } from "@/config/notices";
 import { formatMonthDay } from "@/lib/dates";
 import { formatCount, formatTenth } from "@/lib/format";
 import { audiencePerScreen } from "@/lib/metrics";
-import type { BoxOfficeEntry, MoviePoster } from "@/types/movie";
+import type { BoxOfficeEntry } from "@/types/movie";
 
 /**
  * 전일 순위 10편. 실제 데이터에서는 KOBIS 값만 표시합니다.
- * posters는 가상 데이터인 샘플 모드에서만 넘기세요.
+ * renderPoster로 TMDB 포스터를 넣지 마세요. 샘플 포스터나 제목으로 그린 그림만 넣습니다.
  */
 export function BoxOfficeTable({
   entries,
   baseDate,
-  posters,
+  renderPoster,
   isLinked = true,
 }: {
   entries: BoxOfficeEntry[];
   baseDate: string;
-  posters?: MoviePoster[];
+  renderPoster?: (entry: BoxOfficeEntry) => ReactNode;
   /** 상세 화면이 없는 곳에서는 false */
   isLinked?: boolean;
 }) {
   if (entries.length === 0) return <p>표시할 순위가 없습니다.</p>;
   return (
     // 좁은 화면에서 CSS로 카드처럼 배치해도 표로 읽히도록 role을 직접 지정합니다.
-    <table role="table" className={posters && "has-posters"}>
+    <table role="table" className={renderPoster && "has-posters"}>
       <caption>스크린당 관객수: {formatMonthDay(baseDate)} 하루, 전국, 관객수÷스크린수</caption>
       <thead role="rowgroup">
         <tr role="row">
           <th scope="col" role="columnheader">
             순위
           </th>
-          {posters && (
+          {renderPoster && (
             <th scope="col" role="columnheader">
               포스터
             </th>
@@ -63,16 +63,9 @@ export function BoxOfficeTable({
               <td role="cell">
                 <span className="rank">{entry.rank}</span>
               </td>
-              {posters && (
+              {renderPoster && (
                 <td role="cell" className="cell-poster">
-                  <Poster
-                    movie={
-                      posters.find((poster) => poster.kobisMovieCd === entry.kobisMovieCd)?.movie ??
-                      null
-                    }
-                    width={48}
-                    isDecorative
-                  />
+                  {renderPoster(entry)}
                 </td>
               )}
               <th scope="row" role="rowheader">

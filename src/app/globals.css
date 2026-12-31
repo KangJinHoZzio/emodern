@@ -113,6 +113,12 @@ dd { margin: 0; font-weight: 500; }
 .people li { width: 80px; font-size: 14px; line-height: 1.4; text-align: center; }
 .person-photo { display: grid; place-items: center; width: 80px; height: 80px; margin-bottom: 8px; border-radius: 50%; background: var(--raised); color: var(--muted); object-fit: cover; object-position: 50% 20%; font-size: 28px; font-weight: 700; }
 .poster { display: block; border-radius: 12px; background: var(--raised); object-fit: cover; }
+.title-poster { position: relative; container-type: inline-size; overflow: hidden; width: 48px; aspect-ratio: 2 / 3; background: hsl(var(--hue) 48% 46%); color: #fff; }
+.title-poster svg { display: block; width: 100%; height: 100%; }
+.title-poster circle { fill: hsl(calc(var(--hue) + 40) 75% 72%); }
+.title-poster path { fill: hsl(var(--hue) 45% 30%); }
+.title-poster path:last-child { fill: hsl(var(--hue) 50% 20%); }
+.title-poster span { position: absolute; right: 7cqw; bottom: 9cqw; left: 7cqw; font-size: 9cqw; font-weight: 700; line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
 .has-posters td:first-child { width: 58px; }
 .cell-poster { width: 64px; }
 .cell-poster .poster { border-radius: 8px; }
@@ -127,7 +133,7 @@ dd { margin: 0; font-weight: 500; }
 /* 반대쪽 끝으로 건너가는 포스터: 사라질 때는 다 사라진 뒤에, 나타날 때는 보이기 전에 자리를 옮깁니다. */
 .cover[data-wrapping] { transition: transform 0s, opacity 0.8s, visibility 0.8s; }
 .cover[data-wrapping][data-hidden] { transition-delay: 0.8s, 0s, 0s; }
-.cover a { display: block; border-radius: 12px; -webkit-box-reflect: below 4px linear-gradient(transparent 82%, rgb(255 255 255 / 0.28)); }
+.cover a, .cover-face { display: block; border-radius: 12px; -webkit-box-reflect: below 4px linear-gradient(transparent 82%, rgb(255 255 255 / 0.28)); }
 .cover a:focus-visible { outline-offset: -3px; }
 .cover .poster { width: 100%; height: auto; aspect-ratio: 2 / 3; }
 .cover-controls { display: flex; align-items: center; justify-content: center; gap: 8px; }

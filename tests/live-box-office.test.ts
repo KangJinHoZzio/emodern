@@ -3,7 +3,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "@/app/api/box-office/route";
 import { BoxOfficeTable } from "@/components/BoxOfficeTable";
+import { CoverFlow } from "@/components/CoverFlow";
 import { LiveBoxOffice } from "@/components/LiveBoxOffice";
+import { TitlePoster } from "@/components/TitlePoster";
 import { VISITOR_LIMIT, VISITOR_WINDOW_MS } from "@/config/api";
 import { KOBIS_LIMIT_NOTICE, LOAD_FAILED, TOO_MANY_VISITS } from "@/config/notices";
 
@@ -77,6 +79,13 @@ describe("실제 박스오피스 조회", () => {
 });
 
 describe("실제 박스오피스 버튼", () => {
+  it("실제 순위도 포스터 줄과 표로 그리되 외부 이미지와 링크는 쓰지 않는다", () => {
+    const covers = [1, 2, 3].map((rank) => ({ id: `${rank}`, title: `시험 ${rank}`, poster: createElement(TitlePoster, { title: `시험 ${rank}`, rank }) }));
+    const html = renderToStaticMarkup(createElement(CoverFlow, { covers }));
+    expect(html.match(/title-poster/g)).toHaveLength(3);
+    expect(html).toContain("다음 포스터");
+    expect(html).not.toMatch(/<a |<img/);
+  });
   it("누르기 전에는 샘플과 버튼만 보여주고 조회하지 않는다", () => {
     const html = renderToStaticMarkup(createElement(LiveBoxOffice, { title: "박스오피스", children: "샘플 순위" }));
     expect(html).toContain("실시간 업데이트");
