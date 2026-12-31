@@ -14,7 +14,10 @@ export function Poster({
   isDecorative = false,
   isEager = false,
 }: {
-  movie: Fetched<TmdbMovie> | null;
+  movie: {
+    data: Pick<TmdbMovie, "posterPath" | "titleOriginal">;
+    source: Fetched<TmdbMovie>["source"];
+  } | null;
   width?: number;
   isDecorative?: boolean;
   /** 화면 밖에 있다가 움직여 들어오는 포스터는 미리 받습니다. */

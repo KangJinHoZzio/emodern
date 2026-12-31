@@ -5,6 +5,9 @@ export const TMDB_NOTICE =
   "This product uses the TMDB API but is not endorsed or certified by TMDB.";
 export const LOAD_FAILED = "지금 불러올 수 없습니다";
 export const LIVE_NOTICE =
+  "실제 데이터를 보고 있습니다. 순위표의 작은 그림은 실제 포스터가 아니라 영화 제목으로 그린 그림입니다.";
+/** 포스터를 하나도 받지 못했을 때 */
+export const LIVE_NO_POSTER_NOTICE =
   "실제 데이터를 보고 있습니다. 포스터는 실제 포스터가 아니라 영화 제목으로 그린 그림입니다.";
 export const POSTER_TITLE = "상영작 포스터";
 export const TOO_MANY_VISITS = "연달아 조회했습니다. 1분 뒤에 다시 눌러 주세요.";

@@ -3,9 +3,11 @@
 import { type ReactNode, useState } from "react";
 import { BoxOfficeTable } from "@/components/BoxOfficeTable";
 import { CoverFlow } from "@/components/CoverFlow";
+import { Poster } from "@/components/Poster";
 import { SourceSection } from "@/components/SourceSection";
 import { TitlePoster } from "@/components/TitlePoster";
 import {
+  LIVE_NO_POSTER_NOTICE,
   LIVE_NOTICE,
   LOAD_FAILED,
   POSTER_TITLE,
@@ -13,7 +15,7 @@ import {
   SCREEN_LIMIT_NOTICE,
 } from "@/config/notices";
 import { formatBasis, previousDayInKorea } from "@/lib/dates";
-import type { BoxOfficeEntry, Fetched } from "@/types/movie";
+import type { LiveRanking } from "@/types/movie";
 
 /** GitHub Pages에는 서버가 없어 다른 곳의 주소를 씁니다(next.config.ts). 빈 값이면 버튼을 숨깁니다. */
 const API = process.env.NEXT_PUBLIC_BOX_OFFICE_API ?? "/api/box-office";
@@ -21,7 +23,7 @@ const API = process.env.NEXT_PUBLIC_BOX_OFFICE_API ?? "/api/box-office";
 type State =
   | { status: "sample"; error?: string }
   | { status: "loading" }
-  | { status: "live"; result: Fetched<BoxOfficeEntry[]> };
+  | { status: "live"; result: LiveRanking };
 
 /**
  * 샘플 박스오피스(children)를 보여주다가 버튼을 누를 때만 실제 순위로 바꿉니다.
@@ -34,7 +36,7 @@ export function LiveBoxOffice({ title, children }: { title: string; children: Re
     setState({ status: "loading" });
     try {
       const response = await fetch(API, { cache: "no-store" });
-      const body = (await response.json()) as Fetched<BoxOfficeEntry[]> | { error: string };
+      const body = (await response.json()) as LiveRanking | { error: string };
       setState(
         "error" in body
           ? { status: "sample", error: body.error }
@@ -66,7 +68,7 @@ export function LiveBoxOffice({ title, children }: { title: string; children: Re
         )}
       </div>
       <p className="live-status" role="status">
-        {isLive && LIVE_NOTICE}
+        {isLive && (state.result.posters?.length ? LIVE_NOTICE : LIVE_NO_POSTER_NOTICE)}
         {state.status === "sample" && state.error && `${state.error.replace(/\.$/, "")}. 샘플 데이터를 계속 보여줍니다.`}
       </p>
       {isLive ? <LiveContent result={state.result} /> : children}
@@ -74,11 +76,30 @@ export function LiveBoxOffice({ title, children }: { title: string; children: Re
   );
 }
 
-/** 샘플 화면(BoxOfficeView)과 같은 구성으로 KOBIS 값만 보여줍니다. */
-function LiveContent({ result: { data, baseDate, fetchedAt } }: { result: Fetched<BoxOfficeEntry[]> }) {
+/** 샘플 화면(BoxOfficeView)과 같은 구성. 포스터 줄은 TMDB 값만, 순위표는 KOBIS 값만 보여줍니다. */
+function LiveContent({ result }: { result: LiveRanking }) {
+  const { data, baseDate, fetchedAt, posters = [] } = result;
   return (
     <>
-      {data.length > 0 && (
+      {posters.length > 0 && (
+        <SourceSection source="tmdb" title={POSTER_TITLE} isSample={false} isBoxed={false}>
+          <CoverFlow
+            covers={posters.map(({ tmdbId, title, posterPath }) => ({
+              id: String(tmdbId),
+              title,
+              poster: (
+                <Poster
+                  movie={{ data: { posterPath, titleOriginal: title }, source: "tmdb" }}
+                  width={180}
+                  isDecorative
+                  isEager
+                />
+              ),
+            }))}
+          />
+        </SourceSection>
+      )}
+      {posters.length === 0 && data.length > 0 && (
         <SourceSection source="kobis" title={POSTER_TITLE} isSample={false} isBoxed={false}>
           <CoverFlow
             covers={data.map(({ kobisMovieCd, title, rank }) => ({

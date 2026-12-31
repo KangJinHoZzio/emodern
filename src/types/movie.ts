@@ -193,6 +193,11 @@ export interface PosterList {
   hasFailure: boolean;
 }
 
+/** "실시간 업데이트"로 받는 값. posters는 앱스 스크립트만 TMDB에서 찾아 순위와 따로 줍니다. */
+export interface LiveRanking extends Fetched<BoxOfficeEntry[]> {
+  posters?: { tmdbId: number; title: string; posterPath: string }[];
+}
+
 /** 네이버 뉴스 검색결과. 제목과 요약에는 검색어를 감싼 b 태그와 HTML 문자 표기가 들어 있습니다. */
 export interface NewsItem {
   titleHtml: string;

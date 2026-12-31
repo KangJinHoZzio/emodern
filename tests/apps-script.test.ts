@@ -13,6 +13,14 @@ let properties: Record<string, string>;
 let isLockFree: boolean;
 const fetchUrl = vi.fn((_url: string, _options?: unknown) => ({ getContentText: () => (typeof reply === "string" ? reply : JSON.stringify(reply)) }));
 const log = vi.fn();
+let tmdb: Record<string, unknown[]>;
+const TOKEN = "test-tmdb-token";
+const fetchAll = vi.fn((requests: { url: string; headers: Record<string, string> }[]) =>
+  requests.map(({ url }) => {
+    const results = tmdb[new URL(url).searchParams.get("query") ?? ""];
+    return { getResponseCode: () => (results ? 200 : 500), getContentText: () => JSON.stringify({ results }) };
+  }),
+);
 
 /** 구글이 제공하는 기능을 흉내 내 Code.gs를 그대로 실행합니다. */
 function open() {
@@ -26,12 +34,13 @@ function open() {
     { MimeType: { JSON: "json" }, createTextOutput: (text: string) => Object.assign(output, { text }) },
     { getScriptProperties: () => store },
     { getScriptLock: () => ({ tryLock: () => isLockFree, releaseLock: () => {} }) },
-    { fetch: fetchUrl },
+    { fetch: fetchUrl, fetchAll },
     { log, error: log },
   ) as typeof output;
   expect(result.type).toBe("json");
   expect(result.text).not.toContain(KEY);
-  return JSON.parse(result.text) as { error?: string; data?: unknown[]; baseDate?: string };
+  expect(result.text).not.toContain(TOKEN);
+  return JSON.parse(result.text) as { error?: string; data?: unknown[]; baseDate?: string; posters?: { title: string }[] };
 }
 
 beforeEach(() => {
@@ -40,7 +49,9 @@ beforeEach(() => {
   reply = { boxOfficeResult: { dailyBoxOfficeList: ENTRIES } };
   properties = { KOBIS_API_KEY: KEY };
   isLockFree = true;
+  tmdb = {};
   fetchUrl.mockClear();
+  fetchAll.mockClear();
   log.mockClear();
 });
 afterEach(() => {
@@ -56,7 +67,32 @@ describe("앱스 스크립트 중간 서버", () => {
     expect(fetchUrl.mock.calls[0]?.[0]).toContain("targetDt=20261224&");
     vi.stubEnv("KOBIS_API_KEY", KEY);
     vi.stubGlobal("fetch", async () => Response.json(reply));
-    expect(result).toEqual(await getDailyBoxOffice("2026-12-24"));
+    const { posters, ...ranking } = result;
+    expect(posters).toEqual([]);
+    expect(fetchAll).not.toHaveBeenCalled();
+    expect(ranking).toEqual(await getDailyBoxOffice("2026-12-24"));
+  });
+  it("제목과 한국 개봉일이 맞는 영화가 하나일 때만 포스터를 넣는다", () => {
+    properties.TMDB_READ_ACCESS_TOKEN = TOKEN;
+    const movie = { id: 7, title: "시험영화!", release_date: "2026-12-22", poster_path: "/a.jpg" };
+    const pick = (...results: unknown[]) => {
+      tmdb = { "시험 영화": results, "개봉일 없는 영화": [{ ...movie, title: "개봉일 없는 영화" }] };
+      return open().posters;
+    };
+    expect(pick(movie)).toEqual([{ tmdbId: 7, title: "시험영화!", posterPath: "/a.jpg" }]);
+    expect(fetchAll.mock.calls[0]?.[0][0]?.headers.Authorization).toBe(`Bearer ${TOKEN}`);
+    expect(pick({ ...movie, release_date: "1986-09-02" }, movie)).toHaveLength(1);
+    expect(pick({ ...movie, title: "다른 영화" })).toEqual([]);
+    expect(pick({ ...movie, release_date: "" })).toEqual([]);
+    expect(pick({ ...movie, poster_path: null })).toEqual([]);
+    expect(pick(movie, { ...movie, id: 8 })).toEqual([]);
+  });
+  it("TMDB가 실패해도 순위는 보내고 토큰을 기록하지 않는다", () => {
+    properties.TMDB_READ_ACCESS_TOKEN = TOKEN;
+    expect(open()).toMatchObject({ data: [{ rank: 1 }, { rank: 2 }], posters: [] });
+    fetchAll.mockImplementationOnce(() => { throw new Error(TOKEN); });
+    expect(open()).toMatchObject({ data: [{ rank: 1 }, { rank: 2 }], posters: [] });
+    expect(JSON.stringify(log.mock.calls)).not.toContain(TOKEN);
   });
   it("결과는 저장하지 않고 횟수만 남긴다", () => {
     open();
